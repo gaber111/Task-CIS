@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Task CIS Team: a counter and a to-do list with light and dark themes and an Arabic / English switch.">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <title>Task CIS Team</title>
+
+  <!-- Amiri carries the Arabic, Inter carries the English. Both fall back to system fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Set the saved theme and language before the first paint, so the page
+       never flashes the wrong colours or the wrong direction. -->
+  <script>
+    try {
+      /* First visit opens dark and Arabic: the two attributes on <html> already
+         say so, and a saved choice takes over here, before the first paint. */
+      var savedTheme = JSON.parse(localStorage.getItem("taskCsTeam.theme"));
+      document.documentElement.setAttribute(
+        "data-theme",
+        savedTheme === "dark" || savedTheme === "light" ? savedTheme : "dark"
+      );
+      var savedLang = JSON.parse(localStorage.getItem("taskCsTeam.lang"));
+      if (savedLang === "en" || savedLang === "ar") {
+        document.documentElement.setAttribute("lang", savedLang);
+        document.documentElement.setAttribute("dir", savedLang === "ar" ? "rtl" : "ltr");
+      }
+    } catch (error) {
+      /* storage blocked: keep the defaults */
+    }
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <!-- ================= Intro ================= -->
+  <!-- A black screen: the robot, then the logo and the wordmark, then a fade
+       to the page. Any click or key skips it. -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <!-- Robot slot: the clip is the background layer, a still is the fallback.
+         Name the files in script.js (INTRO_ROBOT). Until they exist this stays
+         hidden and the intro runs the logo-only reveal. -->
+    <div class="intro__robot" id="intro-robot" hidden>
+      <video class="intro__robot-video" id="intro-robot-video" muted playsinline preload="auto" hidden></video>
+      <img class="intro__robot-still" id="intro-robot-still" alt="" decoding="async" hidden>
+    </div>
+
+    <div class="intro__stage">
+      <span class="intro__aura"></span>
+
+      <div class="intro__mark">
+        <img class="intro__logo" src="img/logo.png" alt="" width="104" height="104" decoding="async">
+        <p class="intro__wordmark">Task CIS Team</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main" data-i18n="skip">تخطَّ إلى المحتوى</a>
+
+  <div class="page">
+    <!-- ================= Header ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <img class="brand__logo" src="img/logo.png" alt="" width="44" height="44" decoding="async">
+        </span>
+        <div class="brand__text">
+          <p class="brand__eyebrow" data-i18n="brandEyebrow">عدّاد · مهام</p>
+          <h1 class="brand__name">Task CIS Team</h1>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="theme-toggle" class="tool" type="button" aria-pressed="false">
+          <span class="tool__icon" aria-hidden="true">
+            <svg class="tool__svg tool__svg--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" focusable="false">
+              <circle cx="12" cy="12" r="4.1"></circle>
+              <path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"></path>
+            </svg>
+            <svg class="tool__svg tool__svg--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M20.1 14.5A8.5 8.5 0 0 1 9.5 3.9a8.5 8.5 0 1 0 10.6 10.6Z"></path>
+            </svg>
+          </span>
+          <span class="tool__label" id="theme-label">ليلي</span>
+        </button>
+
+        <button id="lang-toggle" class="tool" type="button">
+          <span class="tool__icon" aria-hidden="true">
+            <svg class="tool__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <circle cx="12" cy="12" r="8.6"></circle>
+              <path d="M3.4 12h17.2M12 3.4a14 14 0 0 1 0 17.2M12 3.4a14 14 0 0 0 0 17.2"></path>
+            </svg>
+          </span>
+          <span class="tool__label" id="lang-label">English</span>
+        </button>
+
+        <button id="info-toggle" class="tool tool--info" type="button" aria-haspopup="dialog">
+          <span class="tool__icon" aria-hidden="true">
+            <svg class="tool__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <circle cx="12" cy="12" r="8.6"></circle>
+              <path d="M12 11v5.4"></path>
+              <path d="M12 7.9h.01"></path>
+            </svg>
+          </span>
+          <span class="tool__label" data-i18n="infoLabel">معلومات</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="layout">
+      <!-- ================= Counter ================= -->
+      <section class="card card--counter" aria-labelledby="counter-title">
+        <header class="card__head">
+          <h2 id="counter-title" class="card__title" data-i18n="counterTitle">العدّاد</h2>
+          <p class="card__hint" data-i18n="counterHint">زوّد، قلّل، أو صفّر. القيمة مش بتنزل تحت الصفر.</p>
+        </header>
+
+        <div class="counter">
+          <button id="counter-decrease" class="stepbtn" type="button"
+                  data-i18n-aria="decrease" aria-label="قلّل واحد" disabled>
+            <span aria-hidden="true">&minus;</span>
+          </button>
+
+          <div class="counter__display">
+            <output id="counter-value" class="counter__value" aria-live="polite" aria-atomic="true">0</output>
+          </div>
+
+          <button id="counter-increase" class="stepbtn" type="button"
+                  data-i18n-aria="increase" aria-label="زوّد واحد">
+            <span aria-hidden="true">+</span>
+          </button>
+        </div>
+
+        <div class="card__foot">
+          <button id="counter-reset" class="btn btn--ghost" type="button" data-i18n="reset">تصفير</button>
+        </div>
+      </section>
+
+      <!-- ================= To-Do list ================= -->
+      <section class="card card--todo" aria-labelledby="todo-title">
+        <header class="card__head card__head--split">
+          <div>
+            <h2 id="todo-title" class="card__title" data-i18n="todoTitle">قائمة المهام</h2>
+            <p class="card__hint" data-i18n="todoHint">أضف مهمة، علّمها كمنتهية، وامسحها لما تخلص منها.</p>
+          </div>
+
+          <div class="progress">
+            <p class="progress__count" id="todo-count">لا مهام</p>
+            <div class="progress__track" id="todo-progress" role="progressbar"
+                 aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"
+                 data-i18n-aria="progressLabel" aria-label="نسبة المهام المنجزة">
+              <span class="progress__fill" id="todo-progress-fill"></span>
+            </div>
+          </div>
+        </header>
+
+        <form id="todo-form" class="todo-form" novalidate>
+          <label class="visually-hidden" for="todo-input" data-i18n="inputLabel">مهمة جديدة</label>
+          <input id="todo-input" class="todo-form__input" type="text" name="task"
+                 placeholder="اكتب مهمة جديدة..." autocomplete="off" maxlength="120"
+                 data-i18n-placeholder="placeholder">
+          <button class="btn btn--primary todo-form__submit" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span data-i18n="add">إضافة</span>
+          </button>
+        </form>
+
+        <p id="todo-error" class="todo-form__error" role="alert" hidden data-i18n="emptyError">
+          اكتب مهمة الأول وبعدين اضغط إضافة.
+        </p>
+
+        <div class="segmented" role="group" aria-labelledby="filter-label">
+          <span id="filter-label" class="visually-hidden" data-i18n="filterLabel">تصفية المهام</span>
+          <span class="segmented__thumb" id="filter-thumb" aria-hidden="true"></span>
+          <button data-index="0" class="segmented__btn is-active" type="button" data-filter="all" aria-pressed="true">
+            <span data-i18n="filterAll">الكل</span>
+          </button>
+          <button data-index="1" class="segmented__btn" type="button" data-filter="active" aria-pressed="false">
+            <span data-i18n="filterActive">الحالية</span>
+          </button>
+          <button data-index="2" class="segmented__btn" type="button" data-filter="done" aria-pressed="false">
+            <span data-i18n="filterDone">المنجزة</span>
+          </button>
+        </div>
+
+        <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+
+        <div id="todo-empty" class="empty">
+          <span class="empty__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M8 5h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"></path>
+              <path d="M9.5 3.6h5M9 11h6M9 15h4"></path>
+            </svg>
+          </span>
+          <p class="empty__title" id="todo-empty-title">لسه فاضي</p>
+          <p class="empty__hint" id="todo-empty-hint">أضف أول مهمة من فوق وهتلاقيها هنا.</p>
+        </div>
+
+        <p class="card__foot todo-footer">
+          <span class="todo-footer__note" data-i18n="savedLocally">محفوظة في المتصفح</span>
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__line" lang="en" dir="ltr">Task CIS Team - developed by Ahmed Gaber</p>
+    </footer>
+  </div>
+
+
+  <!-- The note behind the info button: the message, then the signature last. -->
+  <div class="modal" id="info-modal" hidden>
+    <div class="modal__backdrop" data-close="true"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="info-title"
+         aria-describedby="info-body">
+      <button class="modal__close" id="info-close" type="button" data-close="true"
+              data-i18n-aria="closeLabel" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+
+      <h2 class="modal__title" id="info-title" data-i18n="infoTitle">عن المشروع</h2>
+      <div class="modal__body" id="info-body">
+        <p data-i18n="infoP1">أعلم أن هذا المشروع يتجاوز المتطلبات الأساسية المطلوبة، لكنني حرصت على تقديم تجربة متكاملة واحترافية، تعكس اهتمامي بالتفاصيل وحرصي على تقديم عمل يليق بكم ويحقق لي الرضا المهني والشخصي كما أنني استعنت بأدوات الذكاء الاصطناعي لتنفيذ بعض الأفكار.</p>
+        <p data-i18n="infoP2">المشروع مليء بالتفاصيل واللمسات الصغيرة التي أضفتها بعناية، وأترك لكم متعة اكتشافها بأنفسكم.</p>
+        <p data-i18n="infoP3">أتمنى أن ينال إعجابكم، وأن تكون التجربة على قدر تطلعاتكم.</p>
+        <p class="modal__signature" data-i18n="infoSign">تطوير أحمد جابر</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications and the celebration layer. Both are empty until used. -->
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</body>
+</html>
