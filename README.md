@@ -19,7 +19,7 @@ A responsive single-page application featuring task management, an interactive c
 
 <br>
 
-**[🚀 Live Demo](#)**
+**[🚀 Live Demo](https://gaber111.github.io/Task-CIS/)**
 
 </div>
 
@@ -31,6 +31,7 @@ A responsive single-page application featuring task management, an interactive c
 - [Screenshots](#-screenshots)
 - [Features](#-features)
 - [Technology Stack](#-technology-stack)
+- [How It Works](#-how-it-works)
 - [Project Structure](#-project-structure)
 - [Getting Started](#-getting-started)
 - [Technical Notes](#-technical-notes)
@@ -54,16 +55,16 @@ Beyond the core functionality, additional attention was given to animations, use
 
 ### Desktop — Dark Theme / Arabic
 
-<img src="img/screenshots/desktop-dark-ar.png" alt="Desktop Dark Theme Arabic" width="100%">
+<img src="img/desktop-dark-ar.png" alt="Desktop Dark Theme Arabic" width="100%">
 
 ### Desktop — Light Theme / English
 
-<img src="img/screenshots/desktop-light-en.png" alt="Desktop Light Theme English" width="100%">
+<img src="img/desktop-light-en.png" alt="Desktop Light Theme English" width="100%">
 
 ### Mobile — Dark Theme / Arabic
 
 <div align="center">
-<img src="img/screenshots/phone-dark-ar.png" alt="Mobile Dark Theme Arabic" width="300">
+<img src="img/phone-dark-ar.png" alt="Mobile Dark Theme Arabic" width="300">
 </div>
 
 ---
@@ -167,22 +168,21 @@ Google Fonts are used for typography. If the fonts cannot be loaded, the applica
 ## 🗂 Project Structure
 
 ```text
-Task-CIS-Team/
+Task-CIS/
 │
 ├── index.html
 ├── style.css
 ├── script.js
+├── README.md
 │
 └── img/
     ├── favicon.png
     ├── logo.png
     ├── robot-poster.png
     ├── robot.mp4
-    │
-    └── screenshots/
-        ├── desktop-dark-ar.png
-        ├── desktop-light-en.png
-        └── phone-dark-ar.png
+    ├── desktop-dark-ar.png
+    ├── desktop-light-en.png
+    └── phone-dark-ar.png
 ```
 
 ### Main Files
@@ -192,7 +192,64 @@ Task-CIS-Team/
 | `index.html` | Application structure, interface, intro, and information dialog. |
 | `style.css` | Visual design, themes, responsive layouts, and animations. |
 | `script.js` | Counter, task management, filtering, drag and drop, themes, languages, and storage. |
-| `img/` | Logos, introductory media, and screenshots. |
+| `img/` | Logo, favicon, intro video and poster, and the screenshots used in this README. |
+
+---
+
+## 🧩 How It Works
+
+Three small pieces of `script.js` carry most of the behaviour. They are worth reading if you want to see how the app stays simple without a framework.
+
+### 1. The counter has a floor, not a ceiling
+
+`COUNTER_MIN` is the only limit. The decrement button disables itself at zero, and every change is clamped before it is drawn and saved:
+
+```javascript
+const COUNTER_MIN = 0; // a floor, not a ceiling: the number has no upper limit
+
+function changeCounter(step) {
+  counter = Math.max(COUNTER_MIN, counter + step);
+  renderCounter(true);
+  writeStorage(STORAGE_KEYS.counter, counter);
+}
+
+function renderCounter(animate) {
+  counterDecrease.disabled = counter <= COUNTER_MIN; // the floor is the only limit
+  // ...
+}
+```
+
+### 2. Storage never breaks the page
+
+Every read and write goes through two helpers that swallow failures. A browser in private mode, a full quota, or corrupted JSON falls back to the default state instead of throwing:
+
+```javascript
+function readStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch (error) {
+    return fallback;
+  }
+}
+```
+
+All five keys share the `taskCsTeam.*` namespace, so clearing site data resets the app cleanly.
+
+### 3. The theme change is animated only when it can be
+
+The circular reveal uses the View Transitions API. The click position becomes the origin, and browsers without the API (or users who asked for reduced motion) get an instant switch:
+
+```javascript
+if (!motionOn() || typeof document.startViewTransition !== "function") {
+  changeTheme();
+  return;
+}
+
+document.startViewTransition(() => {
+  changeTheme();
+});
+```
 
 ---
 
@@ -205,13 +262,13 @@ No installation, package manager, or build process is required.
 Clone the repository:
 
 ```bash
-git clone https://github.com/gaber111/Task-CIS-Team-.git
+git clone https://github.com/gaber111/Task-CIS.git
 ```
 
 Navigate to the project folder:
 
 ```bash
-cd Task-CIS-Team-
+cd Task-CIS
 ```
 
 Open `index.html` in your browser.
@@ -262,8 +319,9 @@ Mansoura University — Egypt
 
 <br>
 
-[![GitHub](https://img.shields.io/badge/GitHub-gaber111-181717?style=flat-square&logo=github)](https://github.com/gaber111)
-[![Email](https://img.shields.io/badge/Email-Contact%20Me-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:ahmed.kh.gaber111@gmail.com)
+[![GitHub](https://img.shields.io/badge/GitHub-gaber111-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/gaber111)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Ahmed%20Gaber-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ahmed-gaber-0424bb344)
+[![Email](https://img.shields.io/badge/Email-ahmed.kh.gaber%40gmail.com-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:ahmed.kh.gaber@gmail.com)
 
 </div>
 
